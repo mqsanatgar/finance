@@ -393,11 +393,16 @@ class CardTransaction(BaseModel):
 
     # ========== RELATIONSHIPS ==========
     card = models.ForeignKey(
-        Card, on_delete=models.CASCADE, related_name="transactions"
+        Card,
+        on_delete=models.CASCADE,
+        related_name="card_transactions",  # Changed from 'transactions'
+        help_text="Card used for this transaction",
     )
 
     user = models.ForeignKey(
-        User, on_delete=models.CASCADE, related_name="card_transactions"
+        User,
+        on_delete=models.CASCADE,
+        related_name="card_transactions",  # Changed from 'transactions'
     )
 
     # ========== TRANSACTION DETAILS ==========

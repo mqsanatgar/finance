@@ -74,7 +74,7 @@ class Transaction(BaseModel, SoftDeleteMixin):
     user = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
-        related_name="transactions",
+        related_name="transactions",  # This is fine
         help_text="User who made the transaction",
     )
 
@@ -83,7 +83,7 @@ class Transaction(BaseModel, SoftDeleteMixin):
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name="transactions",
+        related_name="app_transactions",  # Changed from 'transactions'
         help_text="Card used for the transaction (if any)",
     )
 
