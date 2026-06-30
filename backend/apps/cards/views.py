@@ -285,3 +285,62 @@ class CardFeeView(generics.ListAPIView):
         return CardFee.objects.filter(card=card, is_active=True).filter(
             Q(applies_until__isnull=True) | Q(applies_until__gte=timezone.now().date())
         )
+
+
+class UserCardSummaryView(APIView):
+    """Get comprehensive summary of user's cards"""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+
+        return Response(
+            {
+                "cards": {
+                    "total": user.cards.count(),
+                    "active": user.cards.filter(status="active").count(),
+                    "inactive": user.cards.filter(status="inactive").count(),
+                    "blocked": user.cards.filter(status="blocked").count(),
+                    "expired": user.cards.filter(status="expired").count(),
+                },
+                "financial": {
+                    "total_balance": user.get_total_balance(),
+                    "total_credit_limit": user.get_total_credit_limit(),
+                    "available_credit": user.get_total_credit_limit()
+                    + user.get_total_balance(),
+                    "total_utilization": user.cards.aggregate(
+                        avg=models.Avg("credit_limit")
+                    )["avg"]
+                    or 0,
+                },
+                "recent_transactions": user.get_recent_transactions(5),
+                "monthly_spending": user.get_monthly_spending(),
+                "cards": CardSerializer(user.cards.all(), many=True).data,
+            }
+        )
+
+
+class CardOwnershipCheckView(APIView):
+    """Check if user owns a specific card"""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, card_id):
+        try:
+            card = Card.objects.get(id=card_id)
+            is_owner = card.is_user_owner(request.user)
+
+            return Response(
+                {
+                    "card_id": card.id,
+                    "card_number": card.mask_card_number(),
+                    "is_owner": is_owner,
+                    "user_owns": is_owner,
+                    "owner_email": card.user.email if is_owner else None,
+                }
+            )
+        except Card.DoesNotExist:
+            return Response(
+                {"error": "Card not found"}, status=status.HTTP_404_NOT_FOUND
+            )

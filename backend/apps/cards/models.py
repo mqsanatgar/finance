@@ -310,6 +310,46 @@ class Card(BaseModel, SoftDeleteMixin):
             return (self.daily_spent + amount) <= self.daily_limit
         return True
 
+    def get_user_spending(self, days=30):
+        """Get spending by user on this card"""
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        start_date = timezone.now() - timedelta(days=days)
+
+        return (
+            self.transactions.filter(
+                transaction_date__gte=start_date,
+                status="completed",
+                transaction_type__in=["purchase", "withdrawal"],
+            ).aggregate(total=models.Sum("amount"))["total"]
+            or 0
+        )
+
+    def get_available_credit(self):
+        """Get available credit on this card"""
+        if self.card_type == "credit":
+            return self.credit_limit + self.available_balance
+        return self.available_balance
+
+    def get_utilization_ratio(self):
+        """Get credit utilization ratio (for credit cards)"""
+        if self.card_type == "credit" and self.credit_limit > 0:
+            used = self.credit_limit - self.available_balance
+            return (used / self.credit_limit) * 100
+        return 0
+
+    def is_user_owner(self, user):
+        """Check if a user owns this card"""
+        return self.user == user
+
+    def get_recent_transactions(self, limit=10):
+        """Get recent transactions for this card"""
+        return self.transactions.select_related("user").order_by("-transaction_date")[
+            :limit
+        ]
+
 
 class CardTransaction(BaseModel):
     """

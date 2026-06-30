@@ -183,6 +183,102 @@ class User(AbstractUser, BaseModel, SoftDeleteMixin):
             return timezone.now() < self.locked_until
         return False
 
+    def get_active_cards(self):
+        """Get all active cards for the user"""
+        return self.cards.filter(status="active")
+
+    def get_total_balance(self):
+        """Get total available balance across all cards"""
+        return self.cards.aggregate(total=models.Sum("available_balance"))["total"] or 0
+
+    def get_total_credit_limit(self):
+        """Get total credit limit across all cards"""
+        return self.cards.aggregate(total=models.Sum("credit_limit"))["total"] or 0
+
+    def get_recent_transactions(self, limit=10):
+        """Get recent transactions for all user's cards"""
+        return (
+            CardTransaction.objects.filter(user=self)
+            .select_related("card")
+            .order_by("-transaction_date")[:limit]
+        )
+
+    def get_spending_by_category(self, days=30):
+        """Get spending breakdown by category for last N days"""
+        from datetime import timedelta
+
+        from django.db.models import Sum
+        from django.utils import timezone
+
+        start_date = timezone.now() - timedelta(days=days)
+
+        return (
+            CardTransaction.objects.filter(
+                user=self,
+                transaction_type="purchase",
+                status="completed",
+                transaction_date__gte=start_date,
+            )
+            .values("merchant_category")
+            .annotate(total=Sum("amount"))
+            .order_by("-total")
+        )
+
+    def get_cards_summary(self):
+        """Get a summary of user's cards"""
+        cards = self.cards.all()
+        return {
+            "total_cards": cards.count(),
+            "active_cards": cards.filter(status="active").count(),
+            "blocked_cards": cards.filter(status="blocked").count(),
+            "expired_cards": cards.filter(status="expired").count(),
+            "total_balance": self.get_total_balance(),
+            "total_credit": self.get_total_credit_limit(),
+        }
+
+    def can_request_new_card(self):
+        """Check if user can request a new card"""
+        # Check if user has any pending requests
+        pending_requests = self.card_requests.filter(
+            status__in=["pending", "processing"]
+        ).exists()
+
+        if pending_requests:
+            return False, "You have a pending card request"
+
+        # Check if user has reached maximum cards
+        max_cards = 5  # You can make this configurable
+        if self.cards.filter(status__in=["active", "pending"]).count() >= max_cards:
+            return False, f"You have reached the maximum of {max_cards} cards"
+
+        return True, "You can request a new card"
+
+    def get_default_card(self):
+        """Get user's default card (first active card)"""
+        return self.cards.filter(status="active").first()
+
+    def get_monthly_spending(self, year=None, month=None):
+        """Get spending for a specific month"""
+        from datetime import datetime
+
+        from django.db.models import Sum
+
+        if not year or not month:
+            now = datetime.now()
+            year = now.year
+            month = now.month
+
+        return (
+            CardTransaction.objects.filter(
+                user=self,
+                status="completed",
+                transaction_type__in=["purchase", "withdrawal"],
+                transaction_date__year=year,
+                transaction_date__month=month,
+            ).aggregate(total=Sum("amount"))["total"]
+            or 0
+        )
+
 
 class UserProfile(BaseModel, SoftDeleteMixin):
     """

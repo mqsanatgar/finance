@@ -6,10 +6,12 @@ from .views import (
     CardDetailView,
     CardFeeView,
     CardListView,
+    CardOwnershipCheckView,
     CardRequestViewSet,
     CardStatsView,
     CardTransactionDetailView,
     CardTransactionListView,
+    UserCardSummaryView,
 )
 
 router = DefaultRouter()
@@ -34,4 +36,10 @@ urlpatterns = [
     path("stats/", CardStatsView.as_view(), name="card-stats"),
     # Card requests
     path("", include(router.urls)),
+    path("summary/", UserCardSummaryView.as_view(), name="card-summary"),
+    path(
+        "<int:card_id>/ownership/",
+        CardOwnershipCheckView.as_view(),
+        name="card-ownership",
+    ),
 ]
