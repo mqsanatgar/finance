@@ -1,0 +1,15 @@
+[
+  {
+    "model": "cards.cardfee",
+    "pk": 1,
+    "fields": {
+      "fee_type": "annual",
+      "amount": "50.00",
+      "currency": "USD",
+      "is_percentage": false,
+      "applies_from": "2024-01-01",
+      "description": "Annual Card Fee",
+      "is_active": true
+    }
+  }
+]

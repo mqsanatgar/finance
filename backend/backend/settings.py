@@ -11,7 +11,6 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 import os
-import sys
 from pathlib import Path
 
 from decouple import config
@@ -20,9 +19,9 @@ from decouple import config
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Add the apps directory to Python path
-APPS_DIR = os.path.join(BASE_DIR, "apps")
-sys.path.insert(0, APPS_DIR)
+# # Add the apps directory to Python path
+# APPS_DIR = os.path.join(BASE_DIR, "apps")
+# sys.path.insert(0, APPS_DIR)
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
@@ -35,6 +34,9 @@ DEBUG = True
 
 ALLOWED_HOSTS = []
 
+# Media files configuration
+MEDIA_URL = "/media/"
+MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
 # Application definition
 
@@ -50,8 +52,8 @@ INSTALLED_APPS = [
     "corsheaders",
     # Local apps - no 'apps.' prefix needed
     "core",
-    "accounts",
-    "cards",
+    "apps.accounts",
+    "apps.cards",
 ]
 
 MIDDLEWARE = [

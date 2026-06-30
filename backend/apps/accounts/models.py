@@ -1,4 +1,4 @@
-# Import from core app
+# Import from core
 from core.models import BaseModel, SoftDeleteMixin
 from core.utils import mask_sensitive_data
 from core.validators import validate_phone_number
