@@ -1,0 +1,211 @@
+<!-- apps/transactions/templates/transactions/emails/budget_alert.html -->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Budget Alert</title>
+  </head>
+  <body>
+    <div
+      style="
+        font-family: Arial, sans-serif;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+        background-color: #f8f9fa;
+      "
+    >
+      <div
+        style="
+          background-color: white;
+          border-radius: 8px;
+          padding: 30px;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        "
+      >
+        <!-- Header -->
+        <div style="text-align: center; margin-bottom: 30px">
+          <h1 style="color: #1a1a2e; font-size: 24px">🔔 Budget Alert</h1>
+          <p style="color: #6b7280; font-size: 14px">
+            {{ site_name }} - Financial Notification
+          </p>
+        </div>
+
+        <!-- Alert Content -->
+        <div style="margin-bottom: 30px">
+          <div
+            style="background-color: {% if alert.alert_type == 'budget_exceeded' %}#FEE2E2{% else %}#FEF3C7{% endif %}; padding: 15px; border-radius: 6px; border-left: 4px solid {% if alert.alert_type == 'budget_exceeded' %}#EF4444{% else %}#F59E0B{% endif %};"
+          >
+            <p
+              style="font-weight: bold; color: {% if alert.alert_type == 'budget_exceeded' %}#DC2626{% else %}#D97706{% endif %};"
+            >
+              {{ alert.get_alert_type_display }}
+            </p>
+            <p style="color: #374151; font-size: 15px; line-height: 1.6">
+              {{ alert.message }}
+            </p>
+          </div>
+
+          <!-- Detailed Stats -->
+          <div
+            style="
+              margin-top: 20px;
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 10px;
+            "
+          >
+            <div
+              style="
+                background-color: #f3f4f6;
+                padding: 12px;
+                border-radius: 4px;
+                text-align: center;
+              "
+            >
+              <p style="color: #6b7280; font-size: 12px; margin: 0">Budget</p>
+              <p
+                style="
+                  font-weight: bold;
+                  font-size: 18px;
+                  margin: 5px 0 0;
+                  color: #1a1a2e;
+                "
+              >
+                ${{ alert.data.budget|default:"0.00" }}
+              </p>
+            </div>
+            <div
+              style="
+                background-color: #f3f4f6;
+                padding: 12px;
+                border-radius: 4px;
+                text-align: center;
+              "
+            >
+              <p style="color: #6b7280; font-size: 12px; margin: 0">Spent</p>
+              <p
+                style="
+                  font-weight: bold;
+                  font-size: 18px;
+                  margin: 5px 0 0;
+                  color: #1a1a2e;
+                "
+              >
+                ${{ alert.data.total_spent|default:"0.00" }}
+              </p>
+            </div>
+            <div
+              style="
+                background-color: #f3f4f6;
+                padding: 12px;
+                border-radius: 4px;
+                text-align: center;
+                grid-column: span 2;
+              "
+            >
+              <p style="color: #6b7280; font-size: 12px; margin: 0">
+                Percentage Used
+              </p>
+              <p
+                style="
+                  font-weight: bold;
+                  font-size: 18px;
+                  margin: 5px 0 0;
+                  color: #1a1a2e;
+                "
+              >
+                {{ alert.data.percentage|default:"0" }}%
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Info -->
+        {% if category %}
+        <div
+          style="
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: #f3f4f6;
+            border-radius: 6px;
+          "
+        >
+          <p style="color: #6b7280; font-size: 12px; margin: 0">Category</p>
+          <p
+            style="
+              font-weight: bold;
+              font-size: 16px;
+              margin: 5px 0 0;
+              color: #1a1a2e;
+            "
+          >
+            <span
+              style="background-color: {{ category.color|default:'#6B7280' }}; color: white; padding: 2px 8px; border-radius: 4px; font-size: 13px;"
+            >
+              {{ category.emoji|default:'' }} {{ category.name }}
+            </span>
+          </p>
+        </div>
+        {% endif %}
+
+        <!-- Action Buttons -->
+        <div style="text-align: center; margin-top: 30px">
+          <a
+            href="{{ site_url }}/transactions/"
+            style="
+              display: inline-block;
+              background-color: #3b82f6;
+              color: white;
+              padding: 12px 24px;
+              text-decoration: none;
+              border-radius: 6px;
+              font-weight: bold;
+            "
+          >
+            View Transactions
+          </a>
+          <a
+            href="{{ site_url }}/budgets/"
+            style="
+              display: inline-block;
+              background-color: #6b7280;
+              color: white;
+              padding: 12px 24px;
+              text-decoration: none;
+              border-radius: 6px;
+              font-weight: bold;
+              margin-left: 10px;
+            "
+          >
+            Manage Budgets
+          </a>
+        </div>
+
+        <!-- Footer -->
+        <div
+          style="
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+            text-align: center;
+            color: #9ca3af;
+            font-size: 12px;
+          "
+        >
+          <p>
+            You received this email because you're subscribed to budget alerts.
+            <br />
+            <a
+              href="{{ site_url }}/settings/"
+              style="color: #3b82f6; text-decoration: none"
+              >Unsubscribe</a
+            >
+          </p>
+          <p>&copy; {{ now|date:"Y" }} {{ site_name }}. All rights reserved.</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
