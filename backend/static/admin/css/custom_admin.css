@@ -1,0 +1,56 @@
+/* backend/static/admin/css/custom_admin.css */
+
+/* Status badges */
+.status-badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+/* Card number styling */
+.card-number {
+  font-family: "Courier New", monospace;
+  letter-spacing: 2px;
+}
+
+/* Balance styling */
+.balance-positive {
+  color: #10b981;
+  font-weight: bold;
+}
+
+.balance-negative {
+  color: #ef4444;
+  font-weight: bold;
+}
+
+/* Dashboard widgets */
+.dashboard-card {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+}
+
+.dashboard-card h3 {
+  color: #374151;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 0;
+}
+
+.dashboard-stat {
+  font-size: 24px;
+  font-weight: bold;
+  color: #1f2937;
+}
+
+/* Responsive tables */
+@media (max-width: 768px) {
+  .field-masked_card {
+    font-size: 12px;
+  }
+}

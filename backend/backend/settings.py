@@ -175,3 +175,13 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
 }
+
+# backend/settings.py
+ADMIN_CSS = {
+    "custom_admin": "admin/css/custom_admin.css",
+}
+
+# In ADMIN_MEDIA_PREFIX or STATICFILES_DIRS
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, "static"),
+]
