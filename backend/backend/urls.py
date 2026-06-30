@@ -8,6 +8,7 @@ urlpatterns = [
     path("api/auth/", include("apps.accounts.urls")),
     path("api/cards/", include("apps.cards.urls")),  # Make sure this matches
     path("api/categories/", include("apps.categories.urls")),
+    path("api/transactions/", include("apps.transactions.urls")),
 ]
 
 if settings.DEBUG:
