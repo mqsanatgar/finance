@@ -1,5 +1,4 @@
-
-from apps.core.validators import validate_phone_number
+from core.validators import validate_phone_number
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
@@ -7,12 +6,7 @@ from django.utils import timezone
 from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .models import (
-    User,
-    UserActivityLog,
-    UserDevice,
-    UserProfile,
-)
+from .models import User, UserActivityLog, UserDevice, UserProfile
 
 User = get_user_model()
 
